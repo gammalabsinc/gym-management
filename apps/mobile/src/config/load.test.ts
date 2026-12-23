@@ -10,7 +10,7 @@ describe("loadRuntimeConfig", () => {
           profile: "internal",
           apiUrl: "https://api.example.test",
           googleIosClientId: "1.apps.googleusercontent.com",
-          googleAndroidClientId: "2.apps.googleusercontent.com",
+          googleWebClientId: "2.apps.googleusercontent.com",
         },
       },
     };
@@ -19,7 +19,7 @@ describe("loadRuntimeConfig", () => {
       apiUrl: "https://api.example.test",
       googleClientIds: {
         ios: "1.apps.googleusercontent.com",
-        android: "2.apps.googleusercontent.com",
+        web: "2.apps.googleusercontent.com",
       },
     });
   });

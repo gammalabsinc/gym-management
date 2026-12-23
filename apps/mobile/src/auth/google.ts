@@ -24,8 +24,7 @@ export interface GoogleSigninLike {
 
 /**
  * Wraps the native Google sheet. The ID token is handed to the caller and never kept or logged here.
- * The Android client id is passed as the web client id, which is what the Google library asks for
- * when it must return an ID token on Android.
+ * webClientId must be the Web application client. An Android client id there fails with DEVELOPER_ERROR.
  */
 export function createGoogleSignIn(
   lib: GoogleSigninLike,
@@ -34,7 +33,7 @@ export function createGoogleSignIn(
   let configured = false;
   function configureOnce(ids: GoogleClientIds): void {
     if (configured) return;
-    lib.configure({ iosClientId: ids.ios, webClientId: ids.android });
+    lib.configure({ iosClientId: ids.ios, webClientId: ids.web });
     configured = true;
   }
   return {

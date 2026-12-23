@@ -17,6 +17,6 @@ export function loadRuntimeConfig(constants: ConstantsLike): RuntimeConfig {
     BUILD_PROFILE: text(extra.profile),
     API_URL: text(extra.apiUrl),
     GOOGLE_IOS_CLIENT_ID: text(extra.googleIosClientId),
-    GOOGLE_ANDROID_CLIENT_ID: text(extra.googleAndroidClientId),
+    GOOGLE_WEB_CLIENT_ID: text(extra.googleWebClientId),
   });
 }

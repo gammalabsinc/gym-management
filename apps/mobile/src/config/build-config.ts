@@ -8,7 +8,8 @@ export type BuildProfile = (typeof BUILD_PROFILES)[number];
 /** Google OAuth client ids are public identifiers, not secrets, but they still come from the build environment. */
 export interface GoogleClientIds {
   readonly ios: string;
-  readonly android: string;
+  /** The Web application client, which Google requires for ID tokens. Android clients are matched by package and SHA-1. */
+  readonly web: string;
 }
 
 /** The only configuration the app bundle carries. It holds no secrets. */
@@ -75,16 +76,21 @@ function parseGoogleClientId(name: string, value: string | undefined): Parsed<st
   return { value };
 }
 
+/** The reversed iOS client id, the URL scheme Google uses to return to the app on iOS. */
+export function iosUrlScheme(iosClientId: string): string {
+  return `com.googleusercontent.apps.${iosClientId.slice(0, -GOOGLE_CLIENT_ID_SUFFIX.length)}`;
+}
+
 function parseGoogleClientIds(env: BuildEnv): Parsed<GoogleClientIds> {
   const ios = parseGoogleClientId("GOOGLE_IOS_CLIENT_ID", env.GOOGLE_IOS_CLIENT_ID);
-  const android = parseGoogleClientId("GOOGLE_ANDROID_CLIENT_ID", env.GOOGLE_ANDROID_CLIENT_ID);
-  if ("value" in ios && "value" in android) {
-    return { value: { ios: ios.value, android: android.value } };
+  const web = parseGoogleClientId("GOOGLE_WEB_CLIENT_ID", env.GOOGLE_WEB_CLIENT_ID);
+  if ("value" in ios && "value" in web) {
+    return { value: { ios: ios.value, web: web.value } };
   }
   return {
     problems: [
       ...("problems" in ios ? ios.problems : []),
-      ...("problems" in android ? android.problems : []),
+      ...("problems" in web ? web.problems : []),
     ],
   };
 }

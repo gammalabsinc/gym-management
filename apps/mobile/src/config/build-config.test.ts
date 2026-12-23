@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, parseBuildEnv } from "./build-config";
+import { ConfigError, iosUrlScheme, parseBuildEnv } from "./build-config";
 
 const IOS = "111-ios.apps.googleusercontent.com";
-const ANDROID = "222-android.apps.googleusercontent.com";
+const WEB = "222-web.apps.googleusercontent.com";
 const API = "https://api.example.test";
 
 const full = {
   API_URL: API,
   GOOGLE_IOS_CLIENT_ID: IOS,
-  GOOGLE_ANDROID_CLIENT_ID: ANDROID,
+  GOOGLE_WEB_CLIENT_ID: WEB,
 };
 
 function problemsOf(env: Record<string, string | undefined>): readonly string[] {
@@ -42,7 +42,7 @@ describe.each(["internal", "production"] as const)("parseBuildEnv, %s", (profile
     expect(parseBuildEnv({ ...full, BUILD_PROFILE: profile })).toEqual({
       profile,
       apiUrl: API,
-      googleClientIds: { ios: IOS, android: ANDROID },
+      googleClientIds: { ios: IOS, web: WEB },
     });
   });
 
@@ -50,11 +50,11 @@ describe.each(["internal", "production"] as const)("parseBuildEnv, %s", (profile
     expect(problemsOf({ BUILD_PROFILE: profile })).toEqual([
       "API_URL: is required",
       "GOOGLE_IOS_CLIENT_ID: is required",
-      "GOOGLE_ANDROID_CLIENT_ID: is required",
+      "GOOGLE_WEB_CLIENT_ID: is required",
     ]);
   });
 
-  it.each([["API_URL"], ["GOOGLE_IOS_CLIENT_ID"], ["GOOGLE_ANDROID_CLIENT_ID"]])(
+  it.each([["API_URL"], ["GOOGLE_IOS_CLIENT_ID"], ["GOOGLE_WEB_CLIENT_ID"]])(
     "names %s when only it is missing",
     (name) => {
       expect(problemsOf({ ...full, BUILD_PROFILE: profile, [name]: undefined })).toEqual([
@@ -77,13 +77,19 @@ describe.each(["internal", "production"] as const)("parseBuildEnv, %s", (profile
       ...full,
       BUILD_PROFILE: profile,
       GOOGLE_IOS_CLIENT_ID: "sekret-value",
-      GOOGLE_ANDROID_CLIENT_ID: "other-sekret",
+      GOOGLE_WEB_CLIENT_ID: "other-sekret",
     });
     expect(problems).toEqual([
       "GOOGLE_IOS_CLIENT_ID: must be a Google client id ending in .apps.googleusercontent.com",
-      "GOOGLE_ANDROID_CLIENT_ID: must be a Google client id ending in .apps.googleusercontent.com",
+      "GOOGLE_WEB_CLIENT_ID: must be a Google client id ending in .apps.googleusercontent.com",
     ]);
     expect(problems.join()).not.toContain("sekret");
+  });
+});
+
+describe("iosUrlScheme", () => {
+  it("reverses the iOS client id", () => {
+    expect(iosUrlScheme(IOS)).toBe("com.googleusercontent.apps.111-ios");
   });
 });
 
