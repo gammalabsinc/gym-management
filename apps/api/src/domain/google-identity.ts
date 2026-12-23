@@ -25,7 +25,7 @@ export type GoogleTokenRejection =
   | "missing_email";
 
 export interface GoogleClaimsPolicy {
-  /** The iOS and Android client ids of the mobile app. */
+  /** The iOS and Web client ids the mobile app signs in with. */
   readonly audiences: readonly string[];
   /** Seconds a token may be past its expiry, to absorb clock drift. */
   readonly leewaySeconds: number;

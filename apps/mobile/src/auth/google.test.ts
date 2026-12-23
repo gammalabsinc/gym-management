@@ -14,7 +14,7 @@ function lib(response: Response | Error) {
   };
 }
 
-const IDS = { ios: "ios-id", android: "android-id" };
+const IDS = { ios: "ios-id", web: "web-id" };
 
 describe("google sign in", () => {
   it("returns the id token and configures once", async () => {
@@ -25,7 +25,7 @@ describe("google sign in", () => {
     expect(google.configure).toHaveBeenCalledTimes(1);
     expect(google.configure).toHaveBeenCalledWith({
       iosClientId: "ios-id",
-      webClientId: "android-id",
+      webClientId: "web-id",
     });
   });
 
